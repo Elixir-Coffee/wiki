@@ -45,7 +45,7 @@ def _lucide_table() -> dict:
 	try:
 		# The filename is a fixed literal resolved under the wiki app root, never
 		# user input, so this is not a traversal vector.
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
+		# nosemgrep: frappe-security-file-traversal
 		with open(frappe.get_app_path("wiki", "lucide_icons.json")) as f:
 			return json.load(f)
 	except (OSError, ValueError):
@@ -67,7 +67,7 @@ def get_asset_hash(path: str) -> str:
 	# `path` is always a trusted literal from our own templates (never user input),
 	# and is resolved under the wiki app root, so this is not a traversal vector.
 	try:
-		# nosemgrep: frappe-semgrep-rules.rules.security.frappe-security-file-traversal
+		# nosemgrep: frappe-security-file-traversal
 		with open(frappe.get_app_path("wiki", *path.split("/"))) as f:
 			return get_content_hash(f.read())
 	except OSError:
@@ -184,3 +184,15 @@ def space_mark(space) -> dict:
 		return {**mark, "mode": "logo", "image": logo}
 
 	return mark
+
+
+def see_latest_rows_after_lock_wait() -> None:
+	"""Make a locking read return the latest committed row, as MariaDB did before 11.6.
+
+	From 11.6, innodb_snapshot_isolation rejects a locking read of a row changed since the
+	transaction's snapshot with error 1020, and the wiki's locks rely on that read.
+	"""
+	if frappe.db.db_type != "mariadb":
+		return
+	if frappe.db.sql("show variables like 'innodb_snapshot_isolation'"):
+		frappe.db.sql("set session innodb_snapshot_isolation = off")
