@@ -6,6 +6,8 @@ only. The caller's next save of the same object (portal sign_up's `add_roles`, E
 row skipped every rule in User.validate (disabled roles, role profiles, user types).
 """
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 
@@ -74,16 +76,24 @@ class TestWikiUserRoleOnNewUser(IntegrationTestCase):
 			_delete_probe_user(user.name, user.email)
 
 	def test_disabled_wiki_user_role_is_not_granted(self):
-		# set_value, not Role.save: Role.validate on disable strips the role from every user.
-		frappe.db.set_value("Role", "Wiki User", "disabled", 1)
+		# Patch the reader in-process: writing Role.disabled would change the shared site's
+		# state for every concurrent test (Role.validate on disable also strips the role
+		# from every user). User.remove_disabled_roles reads through frappe.get_all.
+		real_get_all = frappe.get_all
+
+		def get_all(doctype, *args, **kwargs):
+			if doctype == "Role" and kwargs.get("filters") == {"disabled": 1}:
+				return [frappe._dict(name="Wiki User")]
+			return real_get_all(doctype, *args, **kwargs)
+
 		user = _new_probe_user()
 		try:
-			user.insert(ignore_permissions=True)
+			with patch.object(frappe, "get_all", get_all):
+				user.insert(ignore_permissions=True)
 
 			self.assertNotIn("Wiki User", frappe.get_roles(user.name))
 			self.assertFalse(frappe.db.exists("Has Role", {"parent": user.name, "role": "Wiki User"}))
 		finally:
-			frappe.db.set_value("Role", "Wiki User", "disabled", 0)
 			_delete_probe_user(user.name, user.email)
 
 	def test_role_profile_without_wiki_user_is_respected(self):
