@@ -125,7 +125,7 @@ has_permission = {
 # Hook on document methods and events
 
 doc_events = {
-	"User": {"after_insert": "wiki.utils.add_wiki_user_role"},
+	"User": {"before_insert": "wiki.utils.add_wiki_user_role"},
 	"Wiki Document": {
 		"on_update": "wiki.frappe_wiki.doctype.wiki_document.wiki_document.on_wiki_document_update",
 		"on_trash": "wiki.frappe_wiki.doctype.wiki_document.wiki_document.on_wiki_document_trash",

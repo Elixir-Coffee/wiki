@@ -96,16 +96,16 @@ def check_app_permission():
 
 
 def add_wiki_user_role(doc, event=None):
-	if not any(r.role == "Wiki User" for r in doc.get("roles", [])):
-		frappe.get_doc(
-			{
-				"doctype": "Has Role",
-				"parent": doc.name,
-				"parenttype": "User",
-				"parentfield": "roles",
-				"role": "Wiki User",
-			}
-		).insert(ignore_permissions=True)
+	"""Give a new User the "Wiki User" role (User `before_insert`).
+
+	The role goes onto the caller's own document before User.validate runs, so the role
+	rules apply (remove_disabled_roles, role profiles, user types) and the row is inserted
+	with the User. Upstream inserted a Has Role row in `after_insert`, which skipped those
+	rules and was deleted by the caller's next save of the same object, such as portal
+	sign_up's add_roles (PR-Foundry/framework#451).
+	"""
+	if frappe.db.exists("Role", "Wiki User"):
+		doc.append_roles("Wiki User")
 
 
 # The palette a space's tint may resolve to, mirroring `SPACE_COLORS` in
