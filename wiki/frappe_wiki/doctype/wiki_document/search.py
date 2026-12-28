@@ -4,7 +4,7 @@ from wiki.telemetry import capture
 from wiki.utils import NO_RATE_LIMIT
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], **NO_RATE_LIMIT)  # nosemgrep: guest-whitelisted-method  # fmt: skip
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], **NO_RATE_LIMIT, rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
 def search(query: str, space: str | None = None) -> dict:
 	"""
 	Search wiki documents with space-scoped filtering.
