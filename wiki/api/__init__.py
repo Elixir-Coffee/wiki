@@ -54,7 +54,7 @@ def get_user_info() -> dict:
 	}
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET"], **NO_RATE_LIMIT, rate_limit=None)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(allow_guest=True, methods=["GET"], **NO_RATE_LIMIT)  # nosemgrep: guest-whitelisted-method
 def get_translations(lang: str | None = None):
 	if lang not in get_all_languages():
 		lang = frappe.local.lang

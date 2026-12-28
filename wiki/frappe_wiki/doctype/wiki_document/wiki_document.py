@@ -1256,7 +1256,7 @@ def get_last_editor(name: str) -> dict:
 	return user_cards({doc.modified_by})[doc.modified_by]
 
 
-@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], **NO_RATE_LIMIT, rate_limit=None)  # nosemgrep: guest-whitelisted-method  # fmt: skip
+@frappe.whitelist(allow_guest=True, methods=["GET", "POST"], **NO_RATE_LIMIT)  # nosemgrep: guest-whitelisted-method  # fmt: skip
 def get_page_data(route: str) -> dict:
 	"""Page data for client-side navigation between pages of an already rendered space."""
 	doc_name = frappe.db.get_value(

@@ -30,7 +30,7 @@ def get_context():
 	return context
 
 
-@frappe.whitelist(methods=["POST"], allow_guest=True, **NO_RATE_LIMIT, rate_limit=None)  # nosemgrep: guest-whitelisted-method
+@frappe.whitelist(methods=["POST"], allow_guest=True, **NO_RATE_LIMIT)  # nosemgrep: guest-whitelisted-method
 def get_context_for_dev():
 	if not frappe.conf.developer_mode:
 		frappe.throw(frappe._("This method is only meant for developer mode"))

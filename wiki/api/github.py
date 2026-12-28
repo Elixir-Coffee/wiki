@@ -624,7 +624,7 @@ def _spaces_for_push(repo_full_name: str | None, branch: str | None) -> list[str
 # Guest access is required: GitHub posts webhooks unauthenticated. The body is
 # verified against the App's HMAC-SHA256 secret in the log's `validate` (which
 # rejects a forged delivery) before any work runs.
-@frappe.whitelist(allow_guest=True, methods=["POST"], **NO_RATE_LIMIT, rate_limit=None)  # nosemgrep
+@frappe.whitelist(allow_guest=True, methods=["POST"], **NO_RATE_LIMIT)  # nosemgrep
 def webhook() -> dict[str, Any]:
 	"""GitHub webhook receiver. Payload URL: ``/api/method/wiki.api.github.webhook``.
 
